@@ -52,4 +52,4 @@
 * `BleService.kt`: Manages the foreground service, wake lock, and ongoing notification so broadcasting stays alive in the background.
 * `MainActivity.kt`: Jetpack Compose UI for the main speed control screen and settings screen.
 * `MainViewModel.kt`: Manages speed state (clamped to `0–25 km/h`), unit conversions, and metric/imperial presets.
-* `ui/theme/`: Dark theme palette (`WhoopObsidian`, `WhoopVolt`, `WhoopCyan`), shapes, and typography.
+* `ui/theme/`: Dark theme palette (`Obsidian`, `Volt`, `AccentCyan`), shapes, and typography.

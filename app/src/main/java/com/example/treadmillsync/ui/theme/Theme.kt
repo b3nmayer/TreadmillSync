@@ -5,15 +5,15 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
 private val DarkColorScheme = darkColorScheme(
-    primary = WhoopVolt,
-    secondary = WhoopCyan,
-    tertiary = WhoopTextPrimary,
-    background = WhoopObsidian,
-    surface = WhoopCardBg,
-    onPrimary = WhoopObsidian,
-    onSecondary = WhoopObsidian,
-    onBackground = WhoopTextPrimary,
-    onSurface = WhoopTextPrimary
+    primary = Volt,
+    secondary = AccentCyan,
+    tertiary = TextPrimary,
+    background = Obsidian,
+    surface = CardBg,
+    onPrimary = Obsidian,
+    onSecondary = Obsidian,
+    onBackground = TextPrimary,
+    onSurface = TextPrimary
 )
 
 @Composable

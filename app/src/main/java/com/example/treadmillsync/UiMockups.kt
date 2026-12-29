@@ -26,24 +26,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// WHOOP Color Palette
-val WhoopObsidian = Color(0xFF0B0E14)
-val WhoopCardBg = Color(0xFF161B26)
-val WhoopBorder = Color(0xFF252E3E)
-val WhoopVolt = Color(0xFFCFFF04)
-val WhoopCyan = Color(0xFF00E5FF)
-val WhoopTextPrimary = Color(0xFFF7F9FC)
-val WhoopTextMuted = Color(0xFF8F9BB3)
+// Color Palette
+val Obsidian = Color(0xFF0B0E14)
+val CardBg = Color(0xFF161B26)
+val BorderColor = Color(0xFF252E3E)
+val Volt = Color(0xFFCFFF04)
+val AccentCyan = Color(0xFF00E5FF)
+val TextPrimary = Color(0xFFF7F9FC)
+val TextMuted = Color(0xFF8F9BB3)
 
 // ==========================================
-// OPTION 1: WHOOP STRAIN GAUGE LAYOUT
+// OPTION 1: STRAIN GAUGE LAYOUT
 // ==========================================
 @Composable
 fun Option1StrainGaugeScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WhoopObsidian)
+            .background(Obsidian)
             .padding(16.dp)
     ) {
         Column(
@@ -61,14 +61,14 @@ fun Option1StrainGaugeScreen() {
                 Column {
                     Text(
                         text = "TREADMILL SYNC",
-                        color = WhoopTextPrimary,
+                        color = TextPrimary,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 2.sp
                     )
                     Text(
-                        text = "WHOOP STRAIN MODE",
-                        color = WhoopVolt,
+                        text = "BLE FOOT POD",
+                        color = Volt,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -79,8 +79,8 @@ fun Option1StrainGaugeScreen() {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(WhoopCardBg)
-                        .border(1.dp, WhoopBorder, RoundedCornerShape(50))
+                        .background(CardBg)
+                        .border(1.dp, BorderColor, RoundedCornerShape(50))
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -88,12 +88,12 @@ fun Option1StrainGaugeScreen() {
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(WhoopVolt)
+                                .background(Volt)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "LIVE",
-                            color = WhoopTextPrimary,
+                            color = TextPrimary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.ExtraBold,
                             letterSpacing = 1.sp
@@ -116,7 +116,7 @@ fun Option1StrainGaugeScreen() {
 
                     // Background Track
                     drawArc(
-                        color = WhoopBorder,
+                        color = BorderColor,
                         startAngle = startAngle,
                         sweepAngle = sweepAngle,
                         useCenter = false,
@@ -125,7 +125,7 @@ fun Option1StrainGaugeScreen() {
 
                     // Active Arc Gradient
                     drawArc(
-                        brush = Brush.horizontalGradient(listOf(WhoopCyan, WhoopVolt)),
+                        brush = Brush.horizontalGradient(listOf(AccentCyan, Volt)),
                         startAngle = startAngle,
                         sweepAngle = sweepAngle * 0.5f, // 12.5 / 25 km/h
                         useCenter = false,
@@ -136,14 +136,14 @@ fun Option1StrainGaugeScreen() {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "12.5",
-                        color = WhoopTextPrimary,
+                        color = TextPrimary,
                         fontSize = 60.sp,
                         fontWeight = FontWeight.Black,
                         lineHeight = 60.sp
                     )
                     Text(
                         text = "KM / H",
-                        color = WhoopVolt,
+                        color = Volt,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 2.sp
@@ -152,13 +152,13 @@ fun Option1StrainGaugeScreen() {
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(WhoopCardBg)
-                            .border(1.dp, WhoopBorder, RoundedCornerShape(12.dp))
+                            .background(CardBg)
+                            .border(1.dp, BorderColor, RoundedCornerShape(12.dp))
                             .padding(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = "4:48 MIN/KM",
-                            color = WhoopTextMuted,
+                            color = TextMuted,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -175,12 +175,12 @@ fun Option1StrainGaugeScreen() {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircleStepButton("-1", WhoopTextPrimary)
-                    CircleStepButton("-0.1", WhoopTextMuted)
+                    CircleStepButton("-1", TextPrimary)
+                    CircleStepButton("-0.1", TextMuted)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CircleStepButton("+0.1", WhoopTextMuted)
-                    CircleStepButton("+1", WhoopVolt)
+                    CircleStepButton("+0.1", TextMuted)
+                    CircleStepButton("+1", Volt)
                 }
             }
 
@@ -189,7 +189,7 @@ fun Option1StrainGaugeScreen() {
             // Quick Access Pills
             Text(
                 text = "TARGET STRAIN SPEEDS",
-                color = WhoopTextMuted,
+                color = TextMuted,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
@@ -209,13 +209,13 @@ fun Option1StrainGaugeScreen() {
                         modifier = Modifier
                             .height(48.dp)
                             .clip(RoundedCornerShape(24.dp))
-                            .background(if (isSelected) WhoopVolt else WhoopCardBg)
-                            .border(1.dp, if (isSelected) WhoopVolt else WhoopBorder, RoundedCornerShape(24.dp)),
+                            .background(if (isSelected) Volt else CardBg)
+                            .border(1.dp, if (isSelected) Volt else BorderColor, RoundedCornerShape(24.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "%.1f".format(p),
-                            color = if (isSelected) WhoopObsidian else WhoopTextPrimary,
+                            color = if (isSelected) Obsidian else TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
@@ -234,8 +234,8 @@ fun CircleStepButton(text: String, textColor: Color) {
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(WhoopCardBg)
-            .border(1.dp, WhoopBorder, CircleShape),
+            .background(CardBg)
+            .border(1.dp, BorderColor, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -248,14 +248,14 @@ fun CircleStepButton(text: String, textColor: Color) {
 }
 
 // ==========================================
-// OPTION 2: WHOOP MULTI-METRIC DASHBOARD
+// OPTION 2: MULTI-METRIC DASHBOARD
 // ==========================================
 @Composable
 fun Option2MultiMetricDashboardScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WhoopObsidian)
+            .background(Obsidian)
             .padding(16.dp)
     ) {
         Column(
@@ -271,7 +271,7 @@ fun Option2MultiMetricDashboardScreen() {
             ) {
                 Text(
                     text = "ATHLETIC DASHBOARD",
-                    color = WhoopTextPrimary,
+                    color = TextPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 2.sp
@@ -280,9 +280,9 @@ fun Option2MultiMetricDashboardScreen() {
                     onClick = {},
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(WhoopCardBg)
+                        .background(CardBg)
                 ) {
-                    Icon(Icons.Default.Settings, contentDescription = null, tint = WhoopTextPrimary)
+                    Icon(Icons.Default.Settings, contentDescription = null, tint = TextPrimary)
                 }
             }
 
@@ -293,8 +293,8 @@ fun Option2MultiMetricDashboardScreen() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(WhoopCardBg)
-                    .border(1.dp, WhoopCyan.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+                    .background(CardBg)
+                    .border(1.dp, AccentCyan.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
                     .padding(20.dp)
             ) {
                 Row(
@@ -305,7 +305,7 @@ fun Option2MultiMetricDashboardScreen() {
                     Column {
                         Text(
                             text = "CURRENT SPEED",
-                            color = WhoopCyan,
+                            color = AccentCyan,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.5.sp
@@ -313,14 +313,14 @@ fun Option2MultiMetricDashboardScreen() {
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
                                 text = "12.5",
-                                color = WhoopTextPrimary,
+                                color = TextPrimary,
                                 fontSize = 54.sp,
                                 fontWeight = FontWeight.Black
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "KM/H",
-                                color = WhoopTextMuted,
+                                color = TextMuted,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(bottom = 10.dp)
@@ -334,21 +334,21 @@ fun Option2MultiMetricDashboardScreen() {
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(WhoopObsidian)
-                                .border(1.dp, WhoopBorder, RoundedCornerShape(12.dp)),
+                                .background(Obsidian)
+                                .border(1.dp, BorderColor, RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("-", color = WhoopTextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            Text("-", color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                         }
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(WhoopCyan)
-                                .border(1.dp, WhoopCyan, RoundedCornerShape(12.dp)),
+                                .background(AccentCyan)
+                                .border(1.dp, AccentCyan, RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null, tint = WhoopObsidian)
+                            Icon(Icons.Default.Add, contentDescription = null, tint = Obsidian)
                         }
                     }
                 }
@@ -365,14 +365,14 @@ fun Option2MultiMetricDashboardScreen() {
                     title = "PACE",
                     value = "4:48",
                     unit = "MIN/KM",
-                    accentColor = WhoopTextPrimary,
+                    accentColor = TextPrimary,
                     modifier = Modifier.weight(1f)
                 )
                 MetricTile(
                     title = "EST. CADENCE",
                     value = "168",
                     unit = "SPM",
-                    accentColor = WhoopVolt,
+                    accentColor = Volt,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -382,7 +382,7 @@ fun Option2MultiMetricDashboardScreen() {
             // Quick Access Grid
             Text(
                 text = "PRESET SPEEDS",
-                color = WhoopTextMuted,
+                color = TextMuted,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
@@ -402,13 +402,13 @@ fun Option2MultiMetricDashboardScreen() {
                         modifier = Modifier
                             .height(52.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) WhoopCyan else WhoopCardBg)
-                            .border(1.dp, if (isSelected) WhoopCyan else WhoopBorder, RoundedCornerShape(12.dp)),
+                            .background(if (isSelected) AccentCyan else CardBg)
+                            .border(1.dp, if (isSelected) AccentCyan else BorderColor, RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "%.1f".format(p),
-                            color = if (isSelected) WhoopObsidian else WhoopTextPrimary,
+                            color = if (isSelected) Obsidian else TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )
@@ -426,14 +426,14 @@ fun MetricTile(title: String, value: String, unit: String, accentColor: Color, m
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(WhoopCardBg)
-            .border(1.dp, WhoopBorder, RoundedCornerShape(16.dp))
+            .background(CardBg)
+            .border(1.dp, BorderColor, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         Column {
             Text(
                 text = title,
-                color = WhoopTextMuted,
+                color = TextMuted,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
@@ -449,7 +449,7 @@ fun MetricTile(title: String, value: String, unit: String, accentColor: Color, m
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = unit,
-                    color = WhoopTextMuted,
+                    color = TextMuted,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 3.dp)
@@ -467,7 +467,7 @@ fun Option3HybridPhasesScreen() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WhoopObsidian)
+            .background(Obsidian)
             .padding(16.dp)
     ) {
         Column(
@@ -484,7 +484,7 @@ fun Option3HybridPhasesScreen() {
             ) {
                 Text(
                     text = "WORKOUT SYNC",
-                    color = WhoopTextPrimary,
+                    color = TextPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Black,
                     letterSpacing = 2.sp
@@ -492,13 +492,13 @@ fun Option3HybridPhasesScreen() {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(WhoopVolt.copy(alpha = 0.15f))
-                        .border(1.dp, WhoopVolt, RoundedCornerShape(50))
+                        .background(Volt.copy(alpha = 0.15f))
+                        .border(1.dp, Volt, RoundedCornerShape(50))
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = "TEMPO PHASE",
-                        color = WhoopVolt,
+                        color = Volt,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
@@ -511,13 +511,13 @@ fun Option3HybridPhasesScreen() {
             // Central Speed Display
             Text(
                 text = "14.0",
-                color = WhoopTextPrimary,
+                color = TextPrimary,
                 fontSize = 80.sp,
                 fontWeight = FontWeight.Black
             )
             Text(
                 text = "KM / H",
-                color = WhoopVolt,
+                color = Volt,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 3.sp
@@ -538,14 +538,14 @@ fun Option3HybridPhasesScreen() {
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp))
-                        .background(WhoopBorder)
+                        .background(BorderColor)
                 )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.56f)
                         .height(6.dp)
                         .clip(RoundedCornerShape(3.dp))
-                        .background(Brush.horizontalGradient(listOf(WhoopCyan, WhoopVolt)))
+                        .background(Brush.horizontalGradient(listOf(AccentCyan, Volt)))
                         .align(Alignment.CenterStart)
                 )
             }
@@ -555,7 +555,7 @@ fun Option3HybridPhasesScreen() {
             // Workout Phase Buttons
             Text(
                 text = "WORKOUT PHASES",
-                color = WhoopTextMuted,
+                color = TextMuted,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
@@ -581,8 +581,8 @@ fun Option3HybridPhasesScreen() {
                             .fillMaxWidth()
                             .height(44.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(if (isActive) WhoopVolt else WhoopCardBg)
-                            .border(1.dp, if (isActive) WhoopVolt else WhoopBorder, RoundedCornerShape(14.dp))
+                            .background(if (isActive) Volt else CardBg)
+                            .border(1.dp, if (isActive) Volt else BorderColor, RoundedCornerShape(14.dp))
                             .padding(horizontal = 16.dp)
                     ) {
                         Row(
@@ -592,14 +592,14 @@ fun Option3HybridPhasesScreen() {
                         ) {
                             Text(
                                 text = name,
-                                color = if (isActive) WhoopObsidian else WhoopTextPrimary,
+                                color = if (isActive) Obsidian else TextPrimary,
                                 fontWeight = FontWeight.Black,
                                 fontSize = 13.sp,
                                 letterSpacing = 1.sp
                             )
                             Text(
                                 text = "%.1f KM/H".format(speed),
-                                color = if (isActive) WhoopObsidian else WhoopTextMuted,
+                                color = if (isActive) Obsidian else TextMuted,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
@@ -616,19 +616,19 @@ fun Option3HybridPhasesScreen() {
 // ==========================================
 // PREVIEWS
 // ==========================================
-@Preview(name = "Option 1: WHOOP Strain Gauge", showBackground = true, backgroundColor = 0xFF0B0E14)
+@Preview(name = "Option 1: Strain Gauge", showBackground = true, backgroundColor = 0xFF0B0E14)
 @Composable
 fun PreviewOption1() {
     Option1StrainGaugeScreen()
 }
 
-@Preview(name = "Option 2: WHOOP Multi-Metric Dashboard", showBackground = true, backgroundColor = 0xFF0B0E14)
+@Preview(name = "Option 2: Multi-Metric Dashboard", showBackground = true, backgroundColor = 0xFF0B0E14)
 @Composable
 fun PreviewOption2() {
     Option2MultiMetricDashboardScreen()
 }
 
-@Preview(name = "Option 3: WHOOP Hybrid Workout Phases", showBackground = true, backgroundColor = 0xFF0B0E14)
+@Preview(name = "Option 3: Hybrid Workout Phases", showBackground = true, backgroundColor = 0xFF0B0E14)
 @Composable
 fun PreviewOption3() {
     Option3HybridPhasesScreen()
