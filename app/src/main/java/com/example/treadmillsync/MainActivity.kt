@@ -1,7 +1,10 @@
 package com.example.treadmillsync
 
 import android.Manifest
-import android.content.*
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.*
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,30 +27,24 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.example.treadmillsync.ui.theme.TreadmillSyncTheme
-import com.example.treadmillsync.ui.theme.NeonCyan
-import com.example.treadmillsync.ui.theme.SurfaceGray
-import com.example.treadmillsync.ui.theme.GlowCyan
-import com.example.treadmillsync.ui.theme.White
+import com.example.treadmillsync.ui.theme.*
 import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
@@ -113,7 +111,7 @@ class MainActivity : ComponentActivity() {
             permissions.add(Manifest.permission.BLUETOOTH_ADMIN)
             permissions.add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
-        
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             permissions.add(Manifest.permission.POST_NOTIFICATIONS)
         }
@@ -136,7 +134,6 @@ class MainActivity : ComponentActivity() {
         } else {
             startService(intent)
         }
-        // Initial start of advertising
         viewModel.bleManager?.startAdvertising()
     }
 }
@@ -145,23 +142,7 @@ class MainActivity : ComponentActivity() {
 fun TreadmillApp(viewModel: MainViewModel) {
     var showSettings by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .drawBehind {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(GlowCyan, Color.Transparent),
-                            center = center,
-                            radius = size.width
-                        ),
-                        radius = size.width / 1.5f,
-                        center = center.copy(y = center.y * 0.5f)
-                    )
-                }
-        )
-
+    Box(modifier = Modifier.fillMaxSize().background(WhoopObsidian)) {
         AnimatedContent(
             targetState = showSettings,
             transitionSpec = {
@@ -174,10 +155,7 @@ fun TreadmillApp(viewModel: MainViewModel) {
             label = "ScreenTransition"
         ) { isSettings ->
             if (isSettings) {
-                SettingsScreen(viewModel, onBack = { 
-                    showSettings = false 
-                    // REMOVED: Re-advertising on back. This kills the connection if already paired.
-                })
+                SettingsScreen(viewModel, onBack = { showSettings = false })
             } else {
                 MainControlScreen(viewModel, onOpenSettings = { showSettings = true })
             }
@@ -188,125 +166,263 @@ fun TreadmillApp(viewModel: MainViewModel) {
 @Composable
 fun MainControlScreen(viewModel: MainViewModel, onOpenSettings: () -> Unit) {
     val displaySpeed = viewModel.getDisplaySpeed()
-    val unitText = if (viewModel.unit == SpeedUnit.METRIC) "KM/H" else "MPH"
+    val isMetric = viewModel.unit == SpeedUnit.METRIC
+    val unitText = if (isMetric) "KM / H" else "MPH"
+    val maxArcSpeed = if (isMetric) 20.0f else 20.0f * 0.621371f
 
     val speedKmh = viewModel.speedKmh
     val paceString = if (speedKmh > 0.5f) {
-        val totalSeconds = (3600 / speedKmh).toInt()
+        val totalSeconds = if (isMetric) (3600 / speedKmh).toInt() else (3600 / (speedKmh * 0.621371f)).toInt()
         val minutes = totalSeconds / 60
         val seconds = totalSeconds % 60
-        "%d:%02d min/km".format(minutes, seconds)
+        val unitPace = if (isMetric) "min/km" else "min/mi"
+        "%d:%02d %s".format(minutes, seconds, unitPace)
     } else {
-        "--:-- min/km"
+        if (isMetric) "--:-- min/km" else "--:-- min/mi"
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // WHOOP Top Header
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "TREADMILL SYNC",
-                color = White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 2.sp
-            )
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier.background(SurfaceGray, CircleShape)
-            ) {
-                Icon(Icons.Default.Settings, contentDescription = "Settings", tint = White)
-            }
-        }
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ControlCircleButton(Icons.Default.KeyboardArrowUp) { viewModel.incrementWhole() }
-                Spacer(modifier = Modifier.height(16.dp))
-                ControlCircleButton(Icons.Default.KeyboardArrowDown) { viewModel.decrementWhole() }
-            }
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.widthIn(min = 120.dp)
-            ) {
+            Column {
                 Text(
-                    text = "%.1f".format(displaySpeed),
-                    color = White,
-                    fontSize = if (displaySpeed >= 10f) 80.sp else 100.sp,
-                    fontWeight = FontWeight.Thin,
-                    lineHeight = if (displaySpeed >= 10f) 80.sp else 100.sp,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = unitText,
-                    color = White.copy(alpha = 0.5f),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 4.sp
-                )
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Text(
-                    text = paceString,
-                    color = White,
+                    text = "TREADMILL SYNC",
+                    color = WhoopTextPrimary,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 2.sp
+                )
+                Text(
+                    text = "WHOOP STRAIN MODE",
+                    color = WhoopVolt,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
             }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ControlCircleButton(Icons.Default.KeyboardArrowUp) { viewModel.incrementDecimal() }
-                Spacer(modifier = Modifier.height(16.dp))
-                ControlCircleButton(Icons.Default.KeyboardArrowDown) { viewModel.decrementDecimal() }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Live Broadcast Badge
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(WhoopCardBg)
+                        .border(1.dp, WhoopBorder, RoundedCornerShape(50))
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .clip(CircleShape)
+                                .background(WhoopVolt)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "LIVE",
+                            color = WhoopTextPrimary,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = 1.sp
+                        )
+                    }
+                }
+
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(WhoopCardBg)
+                        .border(1.dp, WhoopBorder, CircleShape)
+                ) {
+                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = WhoopTextPrimary, modifier = Modifier.size(20.dp))
+                }
             }
         }
 
-        Spacer(modifier = Modifier.weight(1.2f))
+        Spacer(modifier = Modifier.weight(0.3f))
 
-        val presets = if (viewModel.unit == SpeedUnit.METRIC) viewModel.presetsMetric else viewModel.presetsImperial
-        
+        // Strain Gauge Circular Gauge + Central Metrics
+        Box(
+            modifier = Modifier.size(240.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val sweepAngle = 240f
+                val startAngle = 150f
+                val strokeWidth = 14.dp.toPx()
+
+                // Background Gauge Track
+                drawArc(
+                    color = WhoopBorder,
+                    startAngle = startAngle,
+                    sweepAngle = sweepAngle,
+                    useCenter = false,
+                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                )
+
+                // Active Strain Arc Gradient
+                val activeSweep = ((displaySpeed / maxArcSpeed) * sweepAngle).coerceIn(0f, sweepAngle)
+                if (activeSweep > 0f) {
+                    drawArc(
+                        brush = Brush.horizontalGradient(listOf(WhoopCyan, WhoopVolt)),
+                        startAngle = startAngle,
+                        sweepAngle = activeSweep,
+                        useCenter = false,
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                    )
+                }
+            }
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "%.1f".format(displaySpeed),
+                    color = WhoopTextPrimary,
+                    fontSize = 58.sp,
+                    fontWeight = FontWeight.Black,
+                    lineHeight = 58.sp,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = unitText,
+                    color = WhoopVolt,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.sp
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(WhoopCardBg)
+                        .border(1.dp, WhoopBorder, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = paceString,
+                        color = WhoopTextMuted,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.5.sp
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Stepper Buttons (-1, -0.1, +0.1, +1)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CircleStepButton(text = "-1", textColor = WhoopTextPrimary) { viewModel.decrementWhole() }
+                CircleStepButton(text = "-0.1", textColor = WhoopTextMuted) { viewModel.decrementDecimal() }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CircleStepButton(text = "+0.1", textColor = WhoopTextMuted) { viewModel.incrementDecimal() }
+                CircleStepButton(text = "+1", textColor = WhoopVolt) { viewModel.incrementWhole() }
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(0.5f))
+
+        // Target Strain Speeds Header
         Text(
-            "QUICK ACCESS",
-            color = White.copy(alpha = 0.4f),
+            text = "TARGET STRAIN SPEEDS",
+            color = WhoopTextMuted,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.sp,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier
+                .align(Alignment.Start)
+                .padding(start = 8.dp, bottom = 10.dp)
         )
+
+        // 3 Rows (9 Buttons) Preset Grid
+        val presets = if (isMetric) viewModel.presetsMetric else viewModel.presetsImperial
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp)
         ) {
             itemsIndexed(presets) { _, preset ->
-                ModernPresetButton(
+                val isSelected = (displaySpeed * 10).roundToInt() == (preset * 10).roundToInt()
+                WhoopPresetButton(
                     value = preset,
-                    isSelected = (displaySpeed * 10).roundToInt() == (preset * 10).roundToInt(),
+                    isSelected = isSelected,
                     onClick = { viewModel.setSpeedFromDisplay(preset) }
                 )
             }
         }
-        
-        Spacer(modifier = Modifier.height(24.dp))
+
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+fun CircleStepButton(text: String, textColor: Color, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(46.dp)
+            .clip(CircleShape)
+            .background(WhoopCardBg)
+            .border(1.dp, WhoopBorder, CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = textColor,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp
+        )
+    }
+}
+
+@Composable
+fun WhoopPresetButton(value: Float, isSelected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(if (isSelected) WhoopVolt else WhoopCardBg)
+            .border(
+                1.dp,
+                if (isSelected) WhoopVolt else WhoopBorder,
+                RoundedCornerShape(24.dp)
+            )
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "%.1f".format(value),
+            color = if (isSelected) WhoopObsidian else WhoopTextPrimary,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
@@ -325,37 +441,41 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
         ) {
             Text(
                 text = "SETTINGS",
-                color = White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 6.sp
+                color = WhoopTextPrimary,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 4.sp
             )
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.background(SurfaceGray, CircleShape)
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(WhoopCardBg)
+                    .border(1.dp, WhoopBorder, CircleShape)
             ) {
-                Icon(Icons.Default.Close, contentDescription = "Close", tint = White)
+                Icon(Icons.Default.Close, contentDescription = "Close", tint = WhoopTextPrimary)
             }
         }
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         SettingsSectionTitle("SPEED UNIT")
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(52.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(SurfaceGray)
+                .background(WhoopCardBg)
+                .border(1.dp, WhoopBorder, RoundedCornerShape(16.dp))
                 .padding(4.dp)
         ) {
             UnitToggleButton(
-                text = "METRIC", 
+                text = "METRIC (KM/H)",
                 isSelected = viewModel.unit == SpeedUnit.METRIC,
                 onClick = { viewModel.unit = SpeedUnit.METRIC }
             )
             UnitToggleButton(
-                text = "IMPERIAL", 
+                text = "IMPERIAL (MPH)",
                 isSelected = viewModel.unit == SpeedUnit.IMPERIAL,
                 onClick = { viewModel.unit = SpeedUnit.IMPERIAL }
             )
@@ -363,13 +483,13 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        SettingsSectionTitle("PRESET BUTTONS")
+        SettingsSectionTitle("PRESET BUTTONS (9 PRESETS)")
         val presets = if (viewModel.unit == SpeedUnit.METRIC) viewModel.presetsMetric else viewModel.presetsImperial
-        
+
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
             itemsIndexed(presets) { index, preset ->
@@ -386,8 +506,8 @@ fun SettingsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 fun SettingsSectionTitle(text: String) {
     Text(
         text = text,
-        color = White.copy(alpha = 0.6f),
-        fontSize = 12.sp,
+        color = WhoopTextMuted,
+        fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 2.sp,
         modifier = Modifier.padding(bottom = 12.dp, start = 4.dp)
@@ -401,15 +521,15 @@ fun RowScope.UnitToggleButton(text: String, isSelected: Boolean, onClick: () -> 
             .weight(1f)
             .fillMaxHeight()
             .clip(RoundedCornerShape(12.dp))
-            .background(if (isSelected) NeonCyan else Color.Transparent)
+            .background(if (isSelected) WhoopVolt else Color.Transparent)
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = if (isSelected) Color.Black else White.copy(alpha = 0.6f),
+            color = if (isSelected) WhoopObsidian else WhoopTextMuted,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp
+            fontSize = 13.sp
         )
     }
 }
@@ -417,68 +537,25 @@ fun RowScope.UnitToggleButton(text: String, isSelected: Boolean, onClick: () -> 
 @Composable
 fun PresetEditField(value: Float, onValueChange: (Float) -> Unit) {
     var textValue by remember(value) { mutableStateOf(value.toString()) }
-    
+
     OutlinedTextField(
         value = textValue,
-        onValueChange = { 
+        onValueChange = {
             textValue = it
             it.toFloatOrNull()?.let { f -> onValueChange(f) }
         },
         modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedTextColor = White,
-            unfocusedTextColor = White,
-            focusedBorderColor = NeonCyan,
-            unfocusedBorderColor = NeonCyan.copy(alpha = 0.3f)
+            focusedTextColor = WhoopTextPrimary,
+            unfocusedTextColor = WhoopTextPrimary,
+            focusedContainerColor = WhoopCardBg,
+            unfocusedContainerColor = WhoopCardBg,
+            focusedBorderColor = WhoopVolt,
+            unfocusedBorderColor = WhoopBorder
         ),
         shape = RoundedCornerShape(12.dp),
         singleLine = true,
-        textStyle = LocalTextStyle.current.copy(fontSize = 14.sp)
+        textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold)
     )
-}
-
-@Composable
-fun ControlCircleButton(icon: ImageVector, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(60.dp) 
-            .clip(CircleShape)
-            .background(SurfaceGray)
-            .border(1.dp, White.copy(alpha = 0.1f), CircleShape)
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = White,
-            modifier = Modifier.size(32.dp)
-        )
-    }
-}
-
-@Composable
-fun ModernPresetButton(value: Float, isSelected: Boolean, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (isSelected) NeonCyan else SurfaceGray)
-            .border(
-                1.dp, 
-                if (isSelected) NeonCyan else White.copy(alpha = 0.1f), 
-                RoundedCornerShape(12.dp)
-            )
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "%.1f".format(value),
-            color = if (isSelected) Color.Black else White,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold
-        )
-    }
 }

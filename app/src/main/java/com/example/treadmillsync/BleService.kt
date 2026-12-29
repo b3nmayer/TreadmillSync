@@ -6,6 +6,7 @@ import android.content.pm.ServiceInfo
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 
@@ -14,6 +15,7 @@ class BleService : Service() {
     private val binder = LocalBinder()
     lateinit var bleManager: BleManager
         private set
+    private var wakeLock: PowerManager.WakeLock? = null
 
     inner class LocalBinder : Binder() {
         fun getService(): BleService = this@BleService
@@ -23,6 +25,15 @@ class BleService : Service() {
         super.onCreate()
         bleManager = BleManager(this)
         createNotificationChannel()
+
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        wakeLock = powerManager.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "TreadmillSync::BleServiceWakeLock",
+        ).apply {
+            setReferenceCounted(false)
+            acquire(10 * 60 * 60 * 1000L) // 10 hours max safety timeout
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -96,6 +107,13 @@ class BleService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         Log.d("BleService", "Service destroyed")
+        try {
+            if (wakeLock?.isHeld == true) {
+                wakeLock?.release()
+            }
+        } catch (e: Exception) {
+            Log.w("BleService", "Error releasing wakelock: ${e.message}")
+        }
         bleManager.stopAdvertising()
     }
 
